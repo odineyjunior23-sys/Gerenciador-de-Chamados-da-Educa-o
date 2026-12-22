@@ -2227,6 +2227,63 @@
 .filtro-limpar:hover { background: var(--pri); color: #fff; }
 .fz-hl { background: rgba(253,195,0,.42); color: inherit; font-weight: 700; border-radius: 2px; padding: 0 1px; }
 </style>
+<style id="ui-profissional">
+/* Visual nas cores da logo: azul, amarelo, verde e branco */
+:root { --verde: #128a43; --faixa: linear-gradient(90deg, #fdc300 0%, #fdc300 35%, #128a43 100%); --bg: #eaf1fa; }
+
+/* cabeçalho azul com a faixa da logo */
+header { background: var(--navy); border: 0; box-shadow: 0 4px 14px rgba(8,63,142,.25); }
+header::after { content: ""; display: block; height: 5px; background: var(--faixa); }
+header .logo-text, header .header-clock { color: #fff; }
+header .logo-sub, header .clock-label { color: #cfe0f7; }
+header .header-widget { background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.22); }
+header .header-widget * { color: #fff; }
+header .header-widget svg { stroke: var(--gold); }
+header .user-badge { background: var(--gold); color: var(--navy); border: 0; font-weight: 700; }
+header .btn-logout { background: transparent; color: #fff; border: 1px solid rgba(255,255,255,.5); }
+header .btn-logout:hover { background: #fff; color: var(--navy); }
+
+/* indicadores: cada um com a sua cor */
+.stat-card { background: #fff; border: 1px solid var(--border); border-top: 4px solid var(--c, var(--navy)); }
+.stat-card[data-stat="baixa"] { --c: var(--verde); }
+.stat-card[data-stat="media"], .stat-card[data-stat="pendente"] { --c: var(--gold); }
+.stat-card[data-stat="alta"] { --c: var(--alta); }
+.stat-card[data-stat="fechado"] { --c: var(--fechado); }
+.stat-card:hover { border-color: var(--border2); border-top-color: var(--c, var(--navy)); box-shadow: 0 8px 18px rgba(8,63,142,.14); }
+.stat-card.stat-active { background: var(--pri-light); box-shadow: 0 0 0 2px var(--c, var(--navy)); }
+
+/* painéis */
+.panel { border: 1px solid var(--border); box-shadow: 0 4px 14px rgba(8,63,142,.08); }
+.panel-header { background: var(--navy); border-bottom: 4px solid; border-image: var(--faixa) 1; }
+.panel-header .panel-title { color: #fff; }
+.panel-header .panel-title svg { stroke: var(--gold); }
+.panel-header .panel-title { position: relative; border-left: 0; padding-left: calc(.6rem + 5px); }
+.panel-header .panel-title::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 5px;
+  background: linear-gradient(180deg, #fdc300 0%, #2fbf4a 100%); }
+.form-group input:focus, .form-group select:focus, .form-group textarea:focus, .search-wrap input:focus { border-color: var(--pri); outline: none; box-shadow: 0 0 0 3px rgba(27,99,196,.2); }
+
+/* botões */
+.btn-primary { background: var(--verde); color: #fff; font-weight: 700; }
+.btn-primary:hover { background: #0e6f36; }
+.btn-login, .btn-modal-primary, .filter-btn.active { background: var(--navy); color: #fff; }
+.btn-login:hover, .btn-modal-primary:hover { background: var(--pri); }
+button:focus-visible, a:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+
+/* lista, janelas e login */
+.chamado-item:hover { background: var(--pri-light); box-shadow: inset 4px 0 0 var(--gold); }
+.tbl-usuarios th { background: var(--navy); color: #fff; }
+.modal-content, .login-card { position: relative; border-top: 0; }
+.modal-content::before, .login-card::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 6px; background: var(--faixa); border-radius: 12px 12px 0 0; }
+.login-tab.active { color: var(--navy); border-bottom-color: var(--verde); }
+footer { background: transparent; color: var(--navy); border: 0; box-shadow: none; }
+footer * { color: inherit; }
+
+/* destaque dos botões Excel, Word e PDF */
+.panel-header .btn-export { transition: transform .15s, background .15s, box-shadow .15s; }
+.panel-header .btn-export:hover, .panel-header .btn-export:focus-visible {
+  background: var(--gold); color: var(--navy); border-color: #fff;
+  transform: translateY(-3px) scale(1.08); box-shadow: 0 0 0 3px #fff, 0 10px 20px rgba(0,0,0,.35); }
+</style>
 </head>
 <body>
 
@@ -2264,11 +2321,6 @@
         </div>
       </div>
       <button class="btn-login" onclick="fazerLogin()">Entrar</button>
-      <div class="login-divider">ou</div>
-      <button class="btn-criar-senha" onclick="trocarAbaLogin('cadastrar')">
-        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px"><rect x="3" y="9" width="14" height="10" rx="2"/><path d="M7 9V6a3 3 0 016 0v3"/></svg>
-        Criar nova conta
-      </button>
       <button type="button" class="link-change-pwd" onclick="esqueci()" style="margin-top:8px;">🔑 Esqueci minha senha</button>
       <p style="margin-top:16px; font-size:13px; color:var(--text3); text-align:center;">&copy;Copyright Odiney Junior 2026</p>
     </div>
