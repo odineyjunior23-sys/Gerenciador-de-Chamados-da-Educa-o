@@ -2278,6 +2278,13 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--gold); outline-
 footer { background: transparent; color: var(--navy); border: 0; box-shadow: none; }
 footer * { color: inherit; }
 
+/* WhatsApp no cabeçalho (ícone oficial do Font Awesome) */
+.logo-zap { display: inline-flex; align-items: center; gap: 6px; margin-top: 3px; color: #fff; font-size: 13px; font-weight: 600; cursor: pointer; }
+.logo-zap i { width: 16px; height: 16px; background: #25d366;
+  -webkit-mask: url(https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.5.2/svgs/brands/whatsapp.svg) center / contain no-repeat;
+  mask: url(https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.5.2/svgs/brands/whatsapp.svg) center / contain no-repeat; }
+.logo-zap:hover, .logo-zap:focus-visible { text-decoration: underline; }
+
 /* destaque dos botões Excel, Word e PDF */
 .panel-header .btn-export { transition: transform .15s, background .15s, box-shadow .15s; }
 .panel-header .btn-export:hover, .panel-header .btn-export:focus-visible {
@@ -2517,6 +2524,11 @@ footer * { color: inherit; }
       <div>
         <div class="logo-text">Gerenciador de Chamados</div>
         <div class="logo-sub">Secretaria Municipal de Educação</div>
+        <span class="logo-zap" role="link" tabindex="0" title="Conversar no WhatsApp"
+          onclick="event.preventDefault(); window.open('https://wa.me/5567998760733','_blank','noopener')"
+          onkeydown="if(event.key==='Enter'){event.preventDefault(); this.click();}">
+          <i aria-hidden="true"></i>(67) 99876-0733
+        </span>
       </div>
     </a>
     
