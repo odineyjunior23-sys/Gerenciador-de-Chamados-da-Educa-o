@@ -2746,6 +2746,7 @@ footer * { color: inherit; }
           <button class="btn-export" onclick="exportarExcel()">📊 Excel</button>
           <button class="btn-export" onclick="exportarWord()">📄 Word</button>
           <button class="btn-export" onclick="exportarPDF()">📋 PDF</button>
+          <button class="btn-export" onclick="exportarDashboard()">📈 Criar dashboard</button>
         </div>
       </div>
       <div class="list-controls">
@@ -3608,6 +3609,82 @@ footer * { color: inherit; }
       return true;
     });
     return busca.trim()&&window.FuzzyBusca?window.FuzzyBusca.buscarChamados(base,busca).lista:base.filter(c=>!busca.trim()||[c.local,c.problema,c.nome_solicitante||''].some(t=>t.toLowerCase().includes(busca.toLowerCase())));
+  }
+
+  function exportarDashboard() {
+    try {
+      if (!chamados.length) return showToast('Não há dados para gerar o dashboard.', true);
+      const e = v => escHtml(String(v ?? ''));
+      const cap = v => v ? v.charAt(0).toUpperCase() + v.slice(1) : 'Não informado';
+      const total = chamados.length;
+      const contar = chave => {
+        const m = new Map();
+        chamados.forEach(c => { const k = chave(c); m.set(k, (m.get(k) || 0) + 1); });
+        return [...m];
+      };
+      const maiores = (a, b) => b[1] - a[1];
+      const mes = c => {
+        const d = String(c.data || '');
+        let m = d.match(/^\d{1,2}\/(\d{1,2})\/(\d{4})/);
+        if (m) return m[2] + '-' + m[1].padStart(2, '0');
+        m = d.match(/^(\d{4})-(\d{2})/);
+        return m ? m[1] + '-' + m[2] : '';
+      };
+      const barras = (titulo, lista, cor) => {
+        const max = Math.max(1, ...lista.map(i => i[1]));
+        return `<section><h2>${titulo}</h2>` + lista.map(([n, q]) =>
+          `<div class="l"><span>${e(n)}</span><div><i style="width:${q / max * 100}%;background:${cor}"></i></div><b>${q}</b></div>`).join('') + '</section>';
+      };
+      const qtd = st => chamados.filter(c => c.status === st).length;
+      const kpi = (n, t, cor) => `<div class="k" style="border-color:${cor}"><strong>${n}</strong>${t}</div>`;
+      const porMes = contar(mes).filter(i => i[0]).sort((a, b) => a[0].localeCompare(b[0]))
+        .map(([k, q]) => [k.slice(5) + '/' + k.slice(0, 4), q]);
+      const linhas = [...chamados].sort((a, b) => b.id - a.id).map(c =>
+        '<tr>' + ['#' + String(c.id).padStart(4, '0'), c.nome_solicitante, c.local, c.problema, cap(c.urgencia), cap(c.status), c.data, c.hora]
+          .map(v => `<td>${e(v)}</td>`).join('') + '</tr>').join('');
+
+      const logo = document.querySelector('#header img')?.src || '';
+      const icone = document.querySelector('link[rel~="icon"]')?.href || logo;
+
+      const html = `<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8">
+<link rel="icon" href="${e(icone).replace(/"/g, '&quot;')}">
+<meta name="viewport" content="width=device-width, initial-scale=1"><title>Dashboard de Chamados</title><style>
+*{box-sizing:border-box;margin:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:#eaf1fa;color:#101828}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:20px;background:#083f8e;color:#fff;padding:18px 4%;border-bottom:6px solid;border-image:linear-gradient(90deg,#fdc300 35%,#128a43) 1}
+header img{height:84px;width:auto}
+main{padding:22px 4%;display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(340px,1fr))}
+.ks{grid-column:1/-1;display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.k,section{background:#fff;border-radius:12px;padding:18px;box-shadow:0 3px 12px rgba(8,63,142,.1)}
+.k{border-top:5px solid}.k strong{display:block;font-size:32px}
+h2{font-size:15px;color:#083f8e;margin-bottom:12px}
+.l{display:grid;grid-template-columns:minmax(0,45%) 1fr 36px;gap:10px;align-items:center;margin:8px 0;font-size:13px}
+.l div{background:#eef2f7;border-radius:9px;height:12px}.l i{display:block;height:100%;border-radius:9px}.l b{text-align:right}
+.t{grid-column:1/-1;overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:13px}
+th{background:#083f8e;color:#fff;text-align:left}th,td{padding:8px 10px;border-bottom:1px solid #e3e8ef}
+input{padding:9px 12px;border:1px solid #cdd5e0;border-radius:8px;width:100%;max-width:340px;margin-bottom:12px}
+@media print{input{display:none}.t{overflow:visible}}
+</style></head><body>
+<header>${logo ? `<img src="${logo}" alt="Prefeitura de Maracaju">` : ''}<div><h1>Dashboard de Chamados</h1>Secretaria Municipal de Educação de Maracaju · Gerado em ${new Date().toLocaleString('pt-BR')}</div></header>
+<main><div class="ks">${kpi(total, 'Total de chamados', '#083f8e')}${kpi(qtd('aberto'), 'Abertos', '#1b63c4')}${kpi(qtd('pendente'), 'Pendentes', '#fdc300')}${kpi(qtd('fechado'), 'Fechados', '#128a43')}${kpi(Math.round(qtd('fechado') / total * 100) + '%', 'Taxa de conclusão', '#128a43')}</div>
+${barras('Chamados por local', contar(c => c.local || 'Não informado').sort(maiores), '#083f8e')}
+${barras('Chamados por urgência', contar(c => cap(c.urgencia)).sort(maiores), '#fdc300')}
+${barras('Chamados por mês', porMes, '#128a43')}
+${barras('Principais solicitantes', contar(c => c.nome_solicitante || 'Não informado').sort(maiores).slice(0, 10), '#1b63c4')}
+<section class="t"><h2>Todos os chamados</h2><input placeholder="Pesquisar na tabela..." oninput="for(const r of document.querySelectorAll('tbody tr'))r.hidden=!r.textContent.toLowerCase().includes(this.value.toLowerCase())">
+<table><thead><tr>${['ID','Nome','Local','Problema','Urgência','Status','Data','Hora'].map(t => `<th>${t}</th>`).join('')}</tr></thead><tbody>${linhas}</tbody></table></section></main></body></html>`;
+
+      const url = URL.createObjectURL(new Blob([html], { type: 'text/html;charset=utf-8' }));
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `dashboard_chamados_${new Date().toISOString().slice(0, 10)}.html`;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showToast('Dashboard gerado com sucesso!');
+    } catch (err) {
+      console.error(err);
+      showToast('Erro ao gerar dashboard: ' + err.message, true);
+    }
   }
 
   function exportarExcel() {
